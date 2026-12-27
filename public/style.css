@@ -13,8 +13,6 @@
   --teal: #00a394;
   --blue: #2f5bea;
 
-  --print-time: 3s;
-  --layers: 30;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 }
 
@@ -27,10 +25,8 @@ body {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  overflow-x: hidden; /* Fallback für ältere Browser */
-  overflow-x: clip;   /* der Druckkopf fährt bis über den Kartenrand */
   padding:
-    max(3.5rem, env(safe-area-inset-top))
+    max(5rem, env(safe-area-inset-top))
     max(1.25rem, env(safe-area-inset-right))
     max(2rem, env(safe-area-inset-bottom))
     max(1.25rem, env(safe-area-inset-left));
@@ -131,56 +127,88 @@ h1 {
 .specs dd { text-wrap: pretty; }
 
 /* ---------- Startanimation: Schicht für Schicht drucken ----------
-   Der Grundzustand ist der fertige Gutschein. Ohne JavaScript, bei reduzierter
-   Bewegung oder in alten Browsern greift dieser Block nicht. */
-
-.gantry { display: none; }
+   Ablauf und Dauer steuert script.js. Der Grundzustand ist der fertige Gutschein:
+   Ohne JavaScript, bei reduzierter Bewegung oder in alten Browsern greift der
+   folgende Block nicht. */
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .voucher {
-    animation: print var(--print-time) steps(var(--layers)) both;
-  }
-
-  .gantry {
-    display: block;
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 0;
-    pointer-events: none;
-    animation:
-      raise var(--print-time) steps(var(--layers)) both,
-      park 0.4s var(--print-time) ease-in both;
-  }
-
-  /* 12 Bahnen à 0,25 s = Druckzeit */
-  .carriage { animation: sweep 0.25s 12 alternate ease-in-out both; }
-
-  .nozzle {
-    position: absolute;
-    bottom: 0;
-    left: -14px;
-    width: 28px;
-    height: 34px;
-    background: linear-gradient(var(--text) 58%, var(--pink) 58%);
-    clip-path: polygon(0 0, 100% 0, 100% 58%, 62% 100%, 38% 100%, 0 58%);
-  }
+  /* Hält das Druckbett leer, bis script.js übernimmt. Bleibt das Skript aus,
+     endet die Animation nach 3 s und der Gutschein ist sichtbar. */
+  .voucher:not(.started) { animation: await-script 3s; }
 }
 
-@keyframes print {
-  from { clip-path: inset(100% 0 0 0); }
-  to   { clip-path: inset(0); }
+@keyframes await-script {
+  from, to { clip-path: inset(100% 0 0); }
 }
-@keyframes raise {
-  from { top: 100%; }
-  to   { top: 0; }
+
+/* Frisch gedruckte Schichten: farbig, kühlen dann aus und geben die Karte frei */
+.layers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  pointer-events: none;
 }
-@keyframes sweep {
-  from { transform: translateX(0); }
-  to   { transform: translateX(100%); }
+
+.layer {
+  position: absolute;
+  inset-inline: 0;
+  transform: scaleX(0);
 }
-@keyframes park {
-  to { opacity: 0; transform: translateY(-2rem); visibility: hidden; }
+
+.layer.cooling {
+  opacity: 0;
+  transition: opacity 0.7s ease-out;
+}
+
+/* Querschiene mit Druckkopf; die Unterkante liegt auf der aktuellen Schicht */
+.gantry {
+  position: absolute;
+  inset-inline: -0.75rem;
+  height: 0;
+  pointer-events: none;
+  transition: opacity 0.4s, transform 0.4s ease-in;
+}
+
+.gantry::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 24px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--text);
+}
+
+.gantry.parked {
+  opacity: 0;
+  transform: translateY(-1.5rem);
+}
+
+.track {
+  position: absolute;
+  inset-inline: 0.75rem;
+}
+
+.nozzle {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 38px;
+  margin-left: -15px;
+  color: var(--pink); /* Filamentfarbe, wechselt mit der Schicht */
+  background: linear-gradient(var(--text) 62%, currentColor 62%);
+  clip-path: polygon(0 12%, 12% 0, 88% 0, 100% 12%, 100% 62%, 60% 100%, 40% 100%, 0 62%);
+}
+
+.status {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  inset-inline: 0;
+  text-align: center;
+  font: 600 0.875rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 /* ---------- Konfetti (wird von script.js eingefügt) ---------- */

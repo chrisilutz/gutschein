@@ -1,23 +1,110 @@
-// Startanimation: Antippen überspringt den „Druck“, danach fällt einmalig Konfetti.
-// Die Druckanimation selbst steht in style.css. Läuft sie nicht (z. B. bei
-// reduzierter Bewegung), passiert hier nichts.
+// Startanimation: Der Gutschein wird Schicht für Schicht „gedruckt“, danach fällt
+// einmalig Konfetti. Antippen oder ein Tastendruck überspringt den Druck.
 
-const COLORS = ['#e5246e', '#ff7a1a', '#00a394', '#2f5bea', '#ffffff'];
+const PRINT_TIME = 5000; // ms
+const LAYERS = 30;
+const FILAMENTS = ['--blue', '--teal', '--orange', '--pink']; // von unten nach oben
+
+const COLORS = ['#e5246e', '#ff7a1a', '#00a394', '#2f5bea', '#ffffff']; // Konfetti
 const PIECES = 80;
 const DURATION = 2800; // ms
 
-const [printing] = document.querySelector('.voucher').getAnimations?.() ?? [];
+const voucher = document.querySelector('.voucher');
 
-if (printing) {
-  const skip = () => document.getAnimations().forEach((animation) => animation.finish());
-  addEventListener('pointerdown', skip);
-  addEventListener('keydown', skip);
+// style.css hält die Karte mit einer Warteanimation verborgen, aber nur wenn
+// Bewegung erwünscht ist. Läuft sie nicht (mehr), bleibt die Karte einfach stehen.
+if (voucher.getAnimations?.().length) printVoucher();
 
-  printing.finished.then(() => {
-    removeEventListener('pointerdown', skip);
-    removeEventListener('keydown', skip);
-    throwConfetti();
+function printVoucher() {
+  const add = (className, parent) => {
+    const element = document.createElement('div');
+    element.className = className;
+    parent.append(element);
+    return element;
+  };
+  const stage = voucher.parentElement;
+  const layerBox = add('layers', stage);
+  const gantry = add('gantry', stage);
+  const nozzle = add('nozzle', add('track', gantry));
+  const status = add('status', stage);
+  for (const element of [layerBox, gantry, status]) element.setAttribute('aria-hidden', 'true');
+
+  // Je ein farbiger Streifen pro Schicht; ungerade Schichten laufen von rechts nach links.
+  const layers = Array.from({ length: LAYERS }, (_, i) => {
+    const layer = add('layer', layerBox);
+    layer.style.bottom = `${(i / LAYERS) * 100}%`;
+    layer.style.height = `calc(${100 / LAYERS}% + 1px)`;
+    layer.style.background = filament(i);
+    layer.style.transformOrigin = i % 2 ? 'right' : 'left';
+    return layer;
   });
+
+  let start;
+  let frame;
+  let current = -1;
+
+  const draw = (now) => {
+    start ??= now;
+    // Der erste Frame kann knapp vor dem Startwert liegen, daher nie unter 0.
+    const progress = (Math.max(0, now - start) / PRINT_TIME) * LAYERS;
+    if (progress >= LAYERS) {
+      finish();
+      return;
+    }
+
+    const index = Math.floor(progress);
+    const done = progress - index; // Anteil der laufenden Schicht
+    const leftward = index % 2 === 1;
+    const x = `${(leftward ? 1 - done : done) * 100}%`;
+    const top = `${(1 - (index + 1) / LAYERS) * 100}%`; // Oberkante der laufenden Schicht
+    const base = `${(1 - index / LAYERS) * 100}%`; // Oberkante der fertigen Schichten
+
+    if (index !== current) {
+      for (let i = Math.max(current, 0); i < index; i++) coolDown(layers[i]);
+      current = index;
+      gantry.style.top = top;
+      nozzle.style.color = filament(index);
+      status.textContent =
+        `Schicht ${index + 1}/${LAYERS} · ${Math.round(((index + 1) / LAYERS) * 100)} %`;
+    }
+
+    // Sichtbar sind alle fertigen Schichten und die laufende bis zur Düse.
+    const [left, right] = leftward ? [base, top] : [top, base];
+    voucher.style.clipPath =
+      `polygon(0 ${left}, ${x} ${left}, ${x} ${right}, 100% ${right}, 100% 100%, 0 100%)`;
+    layers[index].style.transform = `scaleX(${done})`;
+    nozzle.style.left = x;
+    frame = requestAnimationFrame(draw);
+  };
+
+  const finish = () => {
+    cancelAnimationFrame(frame);
+    removeEventListener('pointerdown', finish);
+    removeEventListener('keydown', finish);
+    voucher.style.clipPath = '';
+    layers.slice(Math.max(current, 0)).forEach(coolDown);
+    gantry.classList.add('parked');
+    status.remove();
+    setTimeout(() => {
+      layerBox.remove();
+      gantry.remove();
+    }, 800); // nach dem Auskühlen, siehe style.css
+    throwConfetti();
+  };
+
+  addEventListener('pointerdown', finish);
+  addEventListener('keydown', finish);
+  draw(performance.now()); // Startzustand setzen, bevor die Warteanimation endet
+  voucher.classList.add('started');
+}
+
+function filament(layer) {
+  return `var(${FILAMENTS[Math.floor((layer / LAYERS) * FILAMENTS.length)]})`;
+}
+
+function coolDown(layer) {
+  layer.style.transform = 'none';
+  layer.classList.add('cooling');
 }
 
 function throwConfetti() {
