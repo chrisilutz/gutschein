@@ -8,6 +8,7 @@ Adresse nach dem Deployment: <https://chrisilutz.github.io/gutschein/>
 - **Texte:** `public/index.html`
 - **Farben und Druckdauer:** Variablen am Anfang von `public/style.css`
   (Konfettifarben: `public/script.js`)
+- **Druckermodell im Hintergrund:** `public/printer.svg`, Deckkraft über `opacity` in der ersten Zeile
 
 Lokal ansehen: `python3 -m http.server -d public`, dann <http://localhost:8000> öffnen.
 

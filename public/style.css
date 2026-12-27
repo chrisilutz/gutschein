@@ -56,13 +56,16 @@ body {
 .voucher {
   padding: 1.75rem 1.5rem calc(1.75rem + 20px);
   border-radius: 14px;
-  /* unten vier farbige Druckschichten à 5 px */
+  /* unten vier farbige Druckschichten à 5 px, dahinter das Druckermodell */
   background:
     linear-gradient(
       var(--pink) 0 5px, var(--orange) 5px 10px,
       var(--teal) 10px 15px, var(--blue) 15px
     ) bottom / 100% 20px no-repeat,
+    url("printer.svg") center / contain no-repeat,
     var(--card);
+  /* weißer Saum hält die Schrift vor den Modelllinien lesbar */
+  text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 5px var(--card), 0 0 5px var(--card);
 }
 
 .label {
@@ -91,6 +94,8 @@ h1 {
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .amount {
     color: transparent;
+    text-shadow: none; /* läge sonst über dem Farbverlauf */
+    filter: drop-shadow(0 0 2px var(--card)) drop-shadow(0 0 3px var(--card));
     background:
       linear-gradient(
         var(--unprinted) 50%,
