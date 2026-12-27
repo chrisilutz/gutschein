@@ -2,7 +2,7 @@
 // Die Druckanimation selbst steht in style.css. Läuft sie nicht (z. B. bei
 // reduzierter Bewegung), passiert hier nichts.
 
-const COLORS = ['#ff6b1a', '#ffb38a', '#f2f0eb', '#7d8790'];
+const COLORS = ['#e5246e', '#ff7a1a', '#00a394', '#2f5bea', '#ffffff'];
 const PIECES = 80;
 const DURATION = 2800; // ms
 

@@ -1,13 +1,17 @@
 :root {
-  --bed: #14171a;
-  --grid: #20252a;
-  --card: #1d2226;
-  --line: #394149;
-  --text: #f2f0eb;
-  --muted: #a9b0b6;
-  --filament: #ff6b1a;      /* Akzentfarbe */
-  --filament-dark: #d9540b; /* Rille zwischen zwei Schichten */
-  --unprinted: #82492b;     /* noch nicht gedruckte Hälfte der „50 %“ */
+  --bed: #ffd43b;
+  --grid: #f5c21f;
+  --card: #ffffff;
+  --line: #d5daf0;
+  --text: #1d1f4e;
+  --muted: #5a5f8c;
+  --unprinted: #929ac6; /* noch nicht gedruckte Hälfte der „50 %“ */
+
+  /* Filamentfarben */
+  --pink: #e5246e;
+  --orange: #ff7a1a;
+  --teal: #00a394;
+  --blue: #2f5bea;
 
   --print-time: 3s;
   --layers: 30;
@@ -50,16 +54,19 @@ body {
 /* ---------- Gutschein ---------- */
 
 .voucher {
-  padding: 1.75rem 1.5rem;
-  border: 1px solid var(--line);
-  border-bottom: 5px solid var(--filament);
+  padding: 1.75rem 1.5rem calc(1.75rem + 20px);
   border-radius: 14px;
-  /* feine Schichttextur */
-  background: repeating-linear-gradient(#ffffff05 0 1px, transparent 1px 4px) var(--card);
+  /* unten vier farbige Druckschichten à 5 px */
+  background:
+    linear-gradient(
+      var(--pink) 0 5px, var(--orange) 5px 10px,
+      var(--teal) 10px 15px, var(--blue) 15px
+    ) bottom / 100% 20px no-repeat,
+    var(--card);
 }
 
 .label {
-  color: var(--filament);
+  color: var(--pink);
   font: 600 0.875rem/1.4 var(--mono);
 }
 
@@ -72,7 +79,7 @@ h1 {
 
 .amount {
   margin-block: 1.5rem 1.25rem;
-  color: var(--filament);
+  color: var(--blue);
   font-size: clamp(5.25rem, 1.5rem + 19vw, 7.75rem);
   font-weight: 800;
   line-height: 1;
@@ -85,8 +92,11 @@ h1 {
   .amount {
     color: transparent;
     background:
-      linear-gradient(var(--unprinted) 50%, transparent 50%),
-      repeating-linear-gradient(var(--filament) 0 4px, var(--filament-dark) 4px 5px);
+      linear-gradient(
+        var(--unprinted) 50%,
+        var(--pink) 50% 59%, var(--orange) 59% 68%,
+        var(--teal) 68% 77%, var(--blue) 77%
+      );
     -webkit-background-clip: text;
     background-clip: text;
   }
@@ -147,7 +157,7 @@ h1 {
     left: -14px;
     width: 28px;
     height: 34px;
-    background: linear-gradient(#c9ced2 58%, var(--filament) 58%);
+    background: linear-gradient(var(--text) 58%, var(--pink) 58%);
     clip-path: polygon(0 0, 100% 0, 100% 58%, 62% 100%, 38% 100%, 0 58%);
   }
 }
