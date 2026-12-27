@@ -1,0 +1,179 @@
+:root {
+  --bed: #14171a;
+  --grid: #20252a;
+  --card: #1d2226;
+  --line: #394149;
+  --text: #f2f0eb;
+  --muted: #a9b0b6;
+  --filament: #ff6b1a;      /* Akzentfarbe */
+  --filament-dark: #d9540b; /* Rille zwischen zwei Schichten */
+  --unprinted: #82492b;     /* noch nicht gedruckte Hälfte der „50 %“ */
+
+  --print-time: 3s;
+  --layers: 30;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+h1, p, dl, dd { margin: 0; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow-x: hidden; /* Fallback für ältere Browser */
+  overflow-x: clip;   /* der Druckkopf fährt bis über den Kartenrand */
+  padding:
+    max(3.5rem, env(safe-area-inset-top))
+    max(1.25rem, env(safe-area-inset-right))
+    max(2rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+
+  /* Raster des Druckbetts */
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) center / 2rem 2rem,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) center / 2rem 2rem,
+    var(--bed);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 27rem;
+}
+
+/* ---------- Gutschein ---------- */
+
+.voucher {
+  padding: 1.75rem 1.5rem;
+  border: 1px solid var(--line);
+  border-bottom: 5px solid var(--filament);
+  border-radius: 14px;
+  /* feine Schichttextur */
+  background: repeating-linear-gradient(#ffffff05 0 1px, transparent 1px 4px) var(--card);
+}
+
+.label {
+  color: var(--filament);
+  font: 600 0.875rem/1.4 var(--mono);
+}
+
+h1 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 1.875rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.amount {
+  margin-block: 1.5rem 1.25rem;
+  color: var(--filament);
+  font-size: clamp(5.25rem, 1.5rem + 19vw, 7.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+/* Die Ziffern sitzen mittig in der Zeile, daher teilt 50 % sie genau in der Hälfte. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .amount {
+    color: transparent;
+    background:
+      linear-gradient(var(--unprinted) 50%, transparent 50%),
+      repeating-linear-gradient(var(--filament) 0 4px, var(--filament-dark) 4px 5px);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+.message {
+  font-size: 1.1875rem;
+  text-wrap: pretty;
+}
+
+.specs {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  font: 0.875rem/1.5 var(--mono);
+}
+
+.specs div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.75rem;
+}
+
+.specs dt { color: var(--muted); }
+.specs dd { text-wrap: pretty; }
+
+/* ---------- Startanimation: Schicht für Schicht drucken ----------
+   Der Grundzustand ist der fertige Gutschein. Ohne JavaScript, bei reduzierter
+   Bewegung oder in alten Browsern greift dieser Block nicht. */
+
+.gantry { display: none; }
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .voucher {
+    animation: print var(--print-time) steps(var(--layers)) both;
+  }
+
+  .gantry {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 0;
+    pointer-events: none;
+    animation:
+      raise var(--print-time) steps(var(--layers)) both,
+      park 0.4s var(--print-time) ease-in both;
+  }
+
+  /* 12 Bahnen à 0,25 s = Druckzeit */
+  .carriage { animation: sweep 0.25s 12 alternate ease-in-out both; }
+
+  .nozzle {
+    position: absolute;
+    bottom: 0;
+    left: -14px;
+    width: 28px;
+    height: 34px;
+    background: linear-gradient(#c9ced2 58%, var(--filament) 58%);
+    clip-path: polygon(0 0, 100% 0, 100% 58%, 62% 100%, 38% 100%, 0 58%);
+  }
+}
+
+@keyframes print {
+  from { clip-path: inset(100% 0 0 0); }
+  to   { clip-path: inset(0); }
+}
+@keyframes raise {
+  from { top: 100%; }
+  to   { top: 0; }
+}
+@keyframes sweep {
+  from { transform: translateX(0); }
+  to   { transform: translateX(100%); }
+}
+@keyframes park {
+  to { opacity: 0; transform: translateY(-2rem); visibility: hidden; }
+}
+
+/* ---------- Konfetti (wird von script.js eingefügt) ---------- */
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

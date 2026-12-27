@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ein Gutschein für Ilka</title>
+
+  <!-- Privatsphäre: nicht indexieren, keine Herkunft weitergeben, nur eigene Dateien laden -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+
+  <meta name="theme-color" content="#14171a">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="stage">
+    <article class="voucher">
+      <header>
+        <p class="label">Geburtstagsgutschein</p>
+        <h1>Alles Gute zum Geburtstag, Ilka!</h1>
+      </header>
+
+      <!-- Untere Hälfte „gedruckt“, obere Hälfte noch offen: 50 % -->
+      <p class="amount">50&nbsp;%</p>
+
+      <p class="message">Such dir deinen 3D&#8209;Drucker aus&nbsp;– die Hälfte geht auf mich.</p>
+
+      <dl class="specs">
+        <div><dt>Modell</dt><dd>nach Wahl, z.&nbsp;B. Bambu&nbsp;Lab P2S&nbsp;Combo</dd></div>
+        <div><dt>Umfang</dt><dd>Drucker oder Combo-Paket, ohne Filament, weiteres Zubehör und Versand</dd></div>
+        <div><dt>Gültig</dt><dd>unbefristet</dd></div>
+        <div><dt>Einlösen</dt><dd>Melde dich einfach bei mir</dd></div>
+      </dl>
+    </article>
+
+    <!-- Reine Dekoration: Druckkopf der Startanimation -->
+    <div class="gantry" aria-hidden="true">
+      <div class="carriage"><div class="nozzle"></div></div>
+    </div>
+  </main>
+</body>
+</html>
